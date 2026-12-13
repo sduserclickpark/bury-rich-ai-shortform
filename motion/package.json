@@ -1,0 +1,21 @@
+{
+  "name": "bury-rich-motion",
+  "private": true,
+  "description": "숫자·그래프 애니메이션(Remotion)과 HTML→MP4(HyperFrames) 렌더러. app/services/motion.py 가 호출한다.",
+  "scripts": {
+    "remotion:studio": "remotion studio remotion/src/index.ts",
+    "hf:check": "hyperframes check hyperframes/stat-card"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "gsap": "3.15.0",
+    "hyperframes": "0.10.42",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  }
+}

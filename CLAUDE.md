@@ -13,6 +13,11 @@
   - `planner.py` 편집 계획(plan JSON) 생성 — 수정/재렌더링은 plan을 고쳐서 수행
   - `editor.py` FFmpeg 렌더링 엔진
   - `costs.py` 원가 계산(실측/추정 구분), `catalog.py` 업종·스타일 카탈로그
+  - `fetcher.py` 허락받은 참고 영상 내려받기(yt-dlp, 허락 기록 필수)
+  - `clipkit.py` 자르기·붙이기·소리 크기·자막 입히기(FFmpeg)
+  - `motion.py` 숫자·그래프 애니메이션(Remotion)·HTML→MP4(HyperFrames)
+- `app/studio_cli.py` 5단계 도구 명령줄 창구 (`python -m app.studio_cli check`). 사용법은 `.claude/skills/shortform-5steps/SKILL.md`
+- `motion/` Node.js 프로젝트(Remotion, HyperFrames). 설치: `bash scripts/setup_video_tools.sh`
 - `app/static/` 모바일 화면 (`index.html` 고객용, `admin.html` 운영자용)
 - DB: SQLite (`DATA_DIR/studio.db`), 스키마는 `app/db.py`
 

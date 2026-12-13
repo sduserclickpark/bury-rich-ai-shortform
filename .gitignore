@@ -6,3 +6,5 @@ data/
 *.db
 test_media/
 data_server.log
+motion/node_modules/
+motion/renders/

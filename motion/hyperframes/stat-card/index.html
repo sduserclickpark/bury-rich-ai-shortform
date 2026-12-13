@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- GSAP는 인터넷(CDN) 대신 같은 폴더의 파일을 쓴다: 서버가 외부 접속이 막혀 있어도 렌더링된다. -->
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "StudioFont";
+        src: url("font.ttf");
+      }
+      :root {
+        --ground: #0f0f12;
+        --ink: #ffffff;
+        --accent: #c9a24b;
+        --muted: #9a9aa5;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--ground);
+      }
+      #root { width: 100%; height: 100%; }
+      #scene {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 0 96px; gap: 56px;
+        font-family: "StudioFont", sans-serif;
+        color: var(--ink);
+      }
+      #title { font-size: 76px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
+      #number { font-size: 220px; font-weight: 800; color: var(--accent); line-height: 1; }
+      #bars { display: flex; flex-direction: column; gap: 30px; }
+      .row { display: flex; flex-direction: column; gap: 12px; }
+      .label { font-size: 44px; display: flex; justify-content: space-between; }
+      .track { height: 44px; background: #26262d; border-radius: 22px; overflow: hidden; }
+      .fill { height: 100%; width: 0%; background: var(--accent); border-radius: 22px; }
+      #note { font-size: 34px; color: var(--muted); word-break: keep-all; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__"
+         data-width="1080" data-height="1920">
+      <div id="scene" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0">
+        <h1 id="title"></h1>
+        <div id="number"></div>
+        <div id="bars"></div>
+        <p id="note"></p>
+      </div>
+    </div>
+    <script>
+      // 파이썬(app/services/motion.py)이 아래 값을 실제 데이터로 바꿔 넣는다.
+      const CARD = __CARD_JSON__;
+      const fmt = (v) => {
+        const d = CARD.decimals || 0;
+        return (CARD.prefix || "") +
+          Number(v).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }) +
+          (CARD.suffix || "");
+      };
+      document.getElementById("title").textContent = CARD.title || "";
+      document.getElementById("note").textContent = CARD.note || "";
+      const numEl = document.getElementById("number");
+      const hasNumber = CARD.value !== null && CARD.value !== undefined;
+      numEl.textContent = hasNumber ? fmt(0) : "";
+      const bars = CARD.bars || [];
+      const maxV = Math.max(1, ...bars.map((b) => Number(b.value) || 0));
+      const barsEl = document.getElementById("bars");
+      bars.forEach((b, i) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        const label = document.createElement("div");
+        label.className = "label";
+        const name = document.createElement("span");
+        name.textContent = b.label;
+        const val = document.createElement("span");
+        val.textContent = fmt(b.value);
+        label.append(name, val);
+        const track = document.createElement("div");
+        track.className = "track";
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        fill.id = "fill" + i;
+        fill.dataset.pct = String(((Number(b.value) || 0) / maxV) * 100);
+        track.append(fill);
+        row.append(label, track);
+        barsEl.append(row);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#title", { opacity: 0, y: 40, duration: 0.5, ease: "power3.out" }, 0);
+      if (hasNumber) {
+        const counter = { v: 0 };
+        tl.to(counter, {
+          v: Number(CARD.value), duration: 1.6, ease: "power2.out",
+          onUpdate: () => { numEl.textContent = fmt(counter.v); },
+        }, 0.3);
+      }
+      bars.forEach((b, i) => {
+        const fill = document.getElementById("fill" + i);
+        tl.to(fill, { width: fill.dataset.pct + "%", duration: 1.0, ease: "power3.out" }, 0.8 + i * 0.25);
+      });
+      tl.from("#note", { opacity: 0, duration: 0.5 }, 1.4);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
