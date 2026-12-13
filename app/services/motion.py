@@ -82,7 +82,7 @@ def validate_card(card: dict) -> dict:
 def _env() -> dict:
     env = dict(os.environ)
     if config.CHROME_PATH:
-        env.setdefault("PRODUCER_HEADLESS_SHELL_PATH", config.CHROME_PATH)
+        env.setdefault("HYPERFRAMES_BROWSER_PATH", config.CHROME_PATH)
     env.setdefault("HYPERFRAMES_SKIP_SKILLS", "1")
     return env
 
