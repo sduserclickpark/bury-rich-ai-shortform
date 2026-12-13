@@ -54,3 +54,33 @@ def transcribe(path: str) -> dict:
         return {"available": True, "segments": out, "language": info.language}
     except Exception as e:
         return {"available": False, "segments": [], "error": f"음성 인식 실패: {e}"}
+
+
+# ---------------- 자막 파일(SRT) ----------------
+
+def _srt_ts(t: float) -> str:
+    ms = int(round(max(0.0, t) * 1000))
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def to_srt(segments: list[dict]) -> str:
+    """음성 인식 결과를 SRT 자막 형식 문자열로 바꾼다."""
+    blocks = []
+    for i, s in enumerate((x for x in segments if (x.get("text") or "").strip()), 1):
+        blocks.append(f"{i}\n{_srt_ts(s['start'])} --> {_srt_ts(s['end'])}\n{s['text'].strip()}\n")
+    return "\n".join(blocks)
+
+
+def write_srt(media_path: str, out_path: str) -> dict:
+    """3단계: 말소리를 듣고 SRT 자막 파일을 만든다. 음성 인식을 못 하면 파일을 만들지 않는다(가짜 자막 금지)."""
+    res = transcribe(media_path)
+    if not res.get("available"):
+        return {"ok": False, "error": res.get("error") or "음성 인식을 사용할 수 없습니다.", "path": None}
+    if not res["segments"]:
+        return {"ok": False, "error": "알아들을 수 있는 말소리가 없습니다.", "path": None}
+    from pathlib import Path
+    Path(out_path).write_text(to_srt(res["segments"]), encoding="utf-8")
+    return {"ok": True, "error": None, "path": str(out_path), "count": len(res["segments"])}

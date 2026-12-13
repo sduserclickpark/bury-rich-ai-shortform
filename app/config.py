@@ -41,6 +41,13 @@ WORKER_POLL_SECONDS = float(_env("WORKER_POLL_SECONDS", "3"))
 MAX_JOB_ATTEMPTS = int(_env("MAX_JOB_ATTEMPTS", "3"))
 RETENTION_DAYS = int(_env("RETENTION_DAYS", "90"))
 
+# 숫자·그래프 애니메이션(Remotion)과 HTML→MP4(HyperFrames) 프로젝트 폴더 (Node.js 필요)
+MOTION_DIR = Path(_env("MOTION_DIR", str(BASE_DIR / "motion"))).resolve()
+# 렌더링에 쓸 크롬 실행 파일. 비우면 Remotion/HyperFrames 가 알아서 찾거나 내려받는다.
+CHROME_PATH = _env("CHROME_PATH", "/opt/pw-browsers/chromium" if Path("/opt/pw-browsers/chromium").exists() else "")
+# 참고 영상 내려받기(yt-dlp) 최대 크기(MB)
+FETCH_MAX_MB = int(_env("FETCH_MAX_MB", "500"))
+
 OUT_W, OUT_H, OUT_FPS = 1080, 1920, 30
 ALLOWED_DURATIONS = (15, 30, 45, 60)
 USD_KRW = float(_env("USD_KRW", "1400"))

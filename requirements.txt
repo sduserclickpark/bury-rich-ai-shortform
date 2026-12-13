@@ -10,3 +10,4 @@ anthropic==2.13.0
 faster-whisper==1.2.1
 pytest==9.1.1
 httpx
+yt-dlp==2026.12.12
